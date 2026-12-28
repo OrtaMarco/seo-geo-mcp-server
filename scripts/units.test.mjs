@@ -12,7 +12,7 @@ import http from "node:http";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
-import * as cheerio from "cheerio";
+import { load } from "../dist/core/dom.js";
 import { Agent } from "undici";
 
 import { parseRobots, isAllowed, analyzeAiCrawlerAccess, robotsPatternMatches } from "../dist/core/robots.js";
@@ -53,7 +53,7 @@ function page(html, finalUrl = "https://example.com/") {
     truncated: false,
     elapsedMs: 1,
     redirects: [],
-    $: cheerio.load(html),
+    $: load(html),
   };
 }
 
@@ -571,4 +571,23 @@ test("HTTP transport on a public bind warns when it has no Host allowlist or tok
 test("link checker: bot-wall statuses are not reported as broken links", () => {
   for (const s of [200, 301, 401, 403, 429, 999]) assert.equal(isBrokenStatus(s), false, String(s));
   for (const s of [400, 404, 410, 500, 502, 503]) assert.equal(isBrokenStatus(s), true, String(s));
+});
+
+test("HTML selectors preserve browser parsing, raw script text and isolated clones", () => {
+  const $ = load('<TITLE>A &amp; B</TITLE><LINK REL="Canonical" href="/doc"><main><p>one<p>two<script>if (x < 2) run()</script></main>');
+  assert.equal($("title").text(), "A & B");
+  assert.equal($('link[rel="canonical" i]').attr("href"), "/doc");
+  assert.equal($("main > p").length, 2);
+  assert.equal($("script").html(), "if (x < 2) run()");
+  const copy = $.root().clone();
+  copy.find("script").remove();
+  assert.equal(copy.find("main").text(), "onetwo");
+  assert.equal($("script").length, 1);
+  assert.equal($("missing").first().attr("href"), undefined);
+});
+
+test("XML sitemap selectors preserve case, CDATA, entities and document order", () => {
+  const $ = load('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://example.com/?a=1&amp;b=2</loc></url><url><loc><![CDATA[https://example.com/a&b]]></loc></url><URL><loc>ignored</loc></URL></urlset>', { xmlMode: true });
+  assert.deepEqual($("urlset > url").toArray().map(el => $(el).find("loc").text()),
+    ["https://example.com/?a=1&b=2", "https://example.com/a&b"]);
 });

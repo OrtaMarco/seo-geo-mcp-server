@@ -6,8 +6,8 @@
  * the same DOM instead of hammering the site.
  */
 
-import * as cheerio from "cheerio";
-import type { CheerioAPI } from "cheerio";
+import { load } from "./dom.js";
+import type { Query } from "./dom.js";
 import { MAX_HTML_DEPTH } from "../constants.js";
 import { safeFetch, type FetchOptions, type RedirectHop } from "./fetch.js";
 
@@ -28,7 +28,7 @@ export interface PageDoc {
   elapsedMs: number;
   redirects: RedirectHop[];
   /** The parsed DOM. */
-  $: CheerioAPI;
+  $: Query;
 }
 
 /** Thrown when a URL answers with something that is not an HTML document. */
@@ -162,7 +162,7 @@ export async function loadPage(
     truncated: res.truncated,
     elapsedMs: res.elapsedMs,
     redirects: res.redirects,
-    $: cheerio.load(res.body),
+    $: load(res.body),
   };
 }
 

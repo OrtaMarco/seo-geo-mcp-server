@@ -122,7 +122,7 @@ cannot be read as either allowed or blocked.
 
 ## Install
 
-Requires **Node.js 20.18+**. Nothing to clone — every MCP client can run it with `npx`.
+Requires **Node.js 20.19+**. Nothing to clone — every MCP client can run it with `npx`.
 
 ## Use it with Claude Code
 

@@ -7,7 +7,7 @@
  */
 
 import { gunzipSync } from "node:zlib";
-import * as cheerio from "cheerio";
+import { load } from "./dom.js";
 import { SITEMAP_MAX_BYTES, SITEMAP_MAX_URLS, SITEMAP_READ_BYTES } from "../constants.js";
 import { clampScore, scoreToGrade, type Finding } from "../format.js";
 import { safeFetch, type FetchResult } from "./fetch.js";
@@ -92,7 +92,7 @@ const SITEMAP_FETCH = {
 } as const;
 
 function parseSitemapXml(xml: string): ParsedSitemap {
-  const $ = cheerio.load(xml, { xmlMode: true });
+  const $ = load(xml, { xmlMode: true });
 
   const children = $("sitemapindex > sitemap > loc")
     .toArray()
