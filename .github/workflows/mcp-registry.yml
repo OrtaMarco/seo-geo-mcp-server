@@ -21,7 +21,7 @@ jobs:
   registry:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - name: server.json, package.json y npm dicen lo mismo
         run: |
